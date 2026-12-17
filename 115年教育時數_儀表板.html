@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115年醫院教育訓練時數管理儀表板</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #f1f5f9;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0ea5e9;
+      --chart-3: #8b5cf6;
+      --chart-4: #f59e0b;
+      --chart-5: #10b981;
+      --chart-6: #ec4899;
+    }
+  </style>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">教學研究部</span>
+          <span class="text-xs text-[var(--muted-foreground)]">資料期間：115/01/01 ～ 115/12/05（年度尚未結束）</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">115年員工教育訓練時數管理儀表板</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">資料來源：學員版_115年教育時數_5000筆_達標與最多項目分析.xlsx（5,000 名同仁、23 個單位、88,577 筆上課紀錄）</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleFiltersBtn" type="button" class="sm:hidden px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium">篩選條件</button>
+        <button id="resetFiltersBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium transition">重設篩選</button>
+      </div>
+    </header>
+
+    <!-- Global Slicer Bar -->
+    <section id="filterPanel" class="hidden sm:block bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">院區</span>
+          <select id="fCampus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部院區</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">部門名稱</span>
+          <select id="fDept" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部部門 (23)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">職類代號</span>
+          <select id="fJob" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部職類</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">主管每月追蹤</span>
+          <select id="fTrack" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部</option>
+            <option value="1">是（有追蹤）</option>
+            <option value="0">否（未追蹤）</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">班別</span>
+          <select id="fShift" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部班別</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 min-w-0">
+          <span class="text-[var(--muted-foreground)] font-medium">雇用類別</span>
+          <select id="fEtype" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+            <option value="-1">全部類別</option>
+          </select>
+        </label>
+      </div>
+      <div id="activeFilterSummary" class="mt-2.5 pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="filterReadout">目前顯示：全院 5,000 名同仁</span>
+        <span>提示：點擊下方長條圖中的部門列亦可快速篩選</span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]">
+      <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-[var(--primary)] text-[var(--primary-foreground)]">1. 全院達標總覽</button>
+      <button data-tab="gaps" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition text-[var(--muted-foreground)] hover:bg-[var(--card)]">2. 催課與未達標分析</button>
+      <button data-tab="courses" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition text-[var(--muted-foreground)] hover:bg-[var(--card)]">3. 課程熱度與最多項目</button>
+      <button data-tab="quality" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition text-[var(--muted-foreground)] hover:bg-[var(--card)]">4. 人資與資料品質監控</button>
+    </nav>
+
+    <!-- TAB 1: Overview -->
+    <main id="tab-overview" class="tab-panel space-y-4">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">篩選涵蓋人數</div>
+          <div id="kpiTotal" class="text-2xl font-bold tabular-nums">-</div>
+          <div id="kpiSplit" class="text-xs text-[var(--muted-foreground)]">-</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">必修達標率（目標 100%）</div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiPassRate" class="text-2xl font-bold tabular-nums text-[var(--success)]">-</span>
+            <span id="kpiFailCnt" class="text-xs font-medium text-[var(--error)]">-</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+            <div id="kpiPassBar" class="h-full bg-[var(--success)] transition-all" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">人均總時數（數位 / 實體）</div>
+          <div id="kpiAvgHrs" class="text-2xl font-bold tabular-nums">-</div>
+          <div id="kpiHrsSplit" class="text-xs text-[var(--muted-foreground)]">-</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">課後平均滿意度（1～5分）</div>
+          <div id="kpiSat" class="text-2xl font-bold tabular-nums">-</div>
+          <div class="text-xs text-[var(--muted-foreground)]">未填問卷不計入平均</div>
+        </div>
+      </div>
+
+      <!-- Supervisor Tracking + Job & Campus Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">主管每月追蹤影響力對比</h2>
+            <span id="trackGapBadge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">-</span>
+          </div>
+          <div id="trackCompare" class="space-y-3 text-xs"></div>
+          <p class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">建議：將未納入每月追蹤之單位列入教研部重點輔導對象。</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-sm font-bold">各職類達標率（N護理 / A行政 / T醫技 / M藥事）</h2>
+          <div id="jobBreakdown" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-sm font-bold">院區與班別達標率交叉</h2>
+          <div id="campusShiftBreakdown" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Department Ranking -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">各部門單位達標率排行（由低到高｜點擊可篩選該單位）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">紅燈 &lt; 45%｜黃燈 45%～60%｜綠燈 &ge; 60%</p>
+          </div>
+          <span id="deptCountLabel" class="text-xs text-[var(--muted-foreground)]">共 23 個單位</span>
+        </div>
+        <div id="deptRanking" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs"></div>
+      </div>
+    </main>
+
+    <!-- TAB 2: Gaps & Root Causes -->
+    <main id="tab-gaps" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">14 類必修課程缺口人次排行（未達標人員）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">優先開班或補課順序建議依此排行決定</p>
+          </div>
+          <div id="missingCatsChart" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">未達標原因歸納（可複選）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">無欄位阻礙因子者誠實註記為「無法分析」</p>
+          </div>
+          <div id="reasonChart" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Urgent Action List -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">年底急迫催辦名單範例（僅差 &le; 2 小時即可達標）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">列舉原核心名單中臨門一腳同仁，可立即請單位通知補課</p>
+          </div>
+          <input id="urgentSearch" type="search" placeholder="搜尋員編、部門或缺少課程..." class="w-full sm:w-64 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">員工編號</th>
+                <th class="py-2 pr-3">院區</th>
+                <th class="py-2 pr-3">部門名稱</th>
+                <th class="py-2 pr-3">班別</th>
+                <th class="py-2 pr-3">追蹤</th>
+                <th class="py-2 pr-3">總缺口</th>
+                <th class="py-2 pr-3">缺少課程與時數</th>
+                <th class="py-2">原因分析</th>
+              </tr>
+            </thead>
+            <tbody id="urgentTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: Courses & Top Training -->
+    <main id="tab-courses" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">115年各月份上課人次趨勢（數位 vs 實體）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">資料來源：上課紀錄 88,577 筆（12月僅統計至 12/05）</p>
+          </div>
+          <div id="monthlyChart" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">員工「做最多教育訓練項目」分佈（動態篩選）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">深色為「單獨最多」，淺色為「含並列最多」人次</p>
+          </div>
+          <div id="topTrainingChart" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Course Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">40 門課程修課人次、總時數與滿意度明細</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">問卷整體填答率約 81%～84%</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="courseModeFilter" class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs">
+              <option value="all">全部授課方式</option>
+              <option value="數位">僅數位課程</option>
+              <option value="實體">僅實體課程</option>
+            </select>
+            <input id="courseSearch" type="search" placeholder="搜尋課程名稱或類別..." class="w-full sm:w-56 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">課程類別</th>
+                <th class="py-2 pr-3">課程名稱</th>
+                <th class="py-2 pr-3">授課方式</th>
+                <th class="py-2 pr-3 text-right">修課人次</th>
+                <th class="py-2 pr-3 text-right">總時數</th>
+                <th class="py-2 pr-3 text-right">平均滿意度</th>
+                <th class="py-2 text-right">問卷填答率</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: Data Quality & HR Monitor -->
+    <main id="tab-quality" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">已自動去重 / 補碼</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--success)]">7 / 88</div>
+          <div class="text-xs text-[var(--muted-foreground)]">移除 7 筆完全重複列；88 人員編補前導 0</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">格式統一與修復</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--primary)]">160 處</div>
+          <div class="text-xs text-[var(--muted-foreground)]">100 筆文字日期 + 36 筆部門名稱 + 24 格異常時數</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">人資待補齊基本欄位</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--warning)]">22 筆</div>
+          <div class="text-xs text-[var(--muted-foreground)]">到職日期空白 10 筆、班別空白 12 筆</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">留停與上課衝突</div>
+          <div class="text-2xl font-bold tabular-nums text-[var(--error)]">8 位</div>
+          <div class="text-xs text-[var(--muted-foreground)]">備註「X/1 起留停」卻於 10～12 月有上課紀錄</div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">待人資與教研部核對清單（30 筆）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">涵蓋缺漏到職日、缺漏班別與留停備註衝突人員</p>
+          </div>
+          <select id="hrIssueFilter" class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs">
+            <option value="all">全部待核對類型 (30)</option>
+            <option value="到職日期空白">到職日期空白 (10)</option>
+            <option value="班別空白">班別空白 (12)</option>
+            <option value="留停備註與年底上課紀錄衝突">留停備註衝突 (8)</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">員工編號</th>
+                <th class="py-2 pr-3">部門名稱</th>
+                <th class="py-2 pr-3">待核對項目</th>
+                <th class="py-2">原備註內容</th>
+              </tr>
+            </thead>
+            <tbody id="hrTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const DATA = {"monthly":[{"ym":"2026-01","digCnt":4872,"phyCnt":2003,"digHrs":4780,"phyHrs":2214},{"ym":"2026-02","digCnt":4574,"phyCnt":2008,"digHrs":4479.5,"phyHrs":2244.5},{"ym":"2026-03","digCnt":5063,"phyCnt":2246,"digHrs":4974,"phyHrs":2526.5},{"ym":"2026-04","digCnt":5082,"phyCnt":2171,"digHrs":4980.5,"phyHrs":2434.5},{"ym":"2026-05","digCnt":5207,"phyCnt":2354,"digHrs":5115,"phyHrs":2657},{"ym":"2026-06","digCnt":5218,"phyCnt":2293,"digHrs":5115,"phyHrs":2548},{"ym":"2026-07","digCnt":5273,"phyCnt":2292,"digHrs":5160,"phyHrs":2600},{"ym":"2026-08","digCnt":5401,"phyCnt":2378,"digHrs":5297.5,"phyHrs":2665},{"ym":"2026-09","digCnt":5559,"phyCnt":2490,"digHrs":5436,"phyHrs":2725},{"ym":"2026-10","digCnt":6016,"phyCnt":2724,"digHrs":5894,"phyHrs":3054},{"ym":"2026-11","digCnt":7388,"phyCnt":3248,"digHrs":7242.5,"phyHrs":3607.5},{"ym":"2026-12","digCnt":1916,"phyCnt":801,"digHrs":1878,"phyHrs":889.5}],"courses":[{"cat":"資訊安全","name":"資通安全教育訓練","mode":"數位","cnt":6955,"hrs":6883,"avgSat":3.44,"respRate":81.7},{"cat":"資訊安全","name":"個資保護法實務","mode":"數位","cnt":6552,"hrs":6496.5,"avgSat":3.45,"respRate":82},{"cat":"高齡友善","name":"高齡友善照護","mode":"數位","cnt":4732,"hrs":4634,"avgSat":3.56,"respRate":82.5},{"cat":"無菸醫院","name":"無菸醫院政策","mode":"數位","cnt":4578,"hrs":4453.5,"avgSat":3.54,"respRate":81.6},{"cat":"醫療品質病安","name":"跨領域團隊合作TRM","mode":"實體","cnt":3087,"hrs":2935,"avgSat":3.67,"respRate":81.9},{"cat":"病人權利與倫理","name":"病人自主權利法","mode":"數位","cnt":2600,"hrs":2554.5,"avgSat":3.52,"respRate":82.2},{"cat":"全人醫療","name":"自殺防治守門人","mode":"數位","cnt":2549,"hrs":2531,"avgSat":3.53,"respRate":82.3},{"cat":"感染管制","name":"手部衛生實作","mode":"實體","cnt":2509,"hrs":2499.5,"avgSat":3.6,"respRate":81.9},{"cat":"性別議題","name":"性別平等與職場友善","mode":"數位","cnt":2506,"hrs":2481,"avgSat":3.55,"respRate":81.5},{"cat":"醫療品質病安","name":"病人安全通報與學習","mode":"實體","cnt":2427,"hrs":2339,"avgSat":3.58,"respRate":84.3},{"cat":"家暴性侵防治","name":"兒少保護與悲傷輔導","mode":"數位","cnt":2411,"hrs":2391.5,"avgSat":3.53,"respRate":81.4},{"cat":"醫療品質病安","name":"病人安全通報與學習","mode":"數位","cnt":2377,"hrs":2274,"avgSat":3.58,"respRate":82},{"cat":"消防安全","name":"消防演練RACE","mode":"實體","cnt":2368,"hrs":4220.5,"avgSat":3.58,"respRate":82.1},{"cat":"性別議題","name":"性騷擾防治實務","mode":"數位","cnt":2305,"hrs":2226.5,"avgSat":3.54,"respRate":82.3},{"cat":"家暴性侵防治","name":"家暴與性侵害通報實務","mode":"數位","cnt":2304,"hrs":2276.5,"avgSat":3.56,"respRate":80.9},{"cat":"醫療品質病安","name":"跨領域團隊合作TRM","mode":"數位","cnt":2289,"hrs":2173,"avgSat":3.53,"respRate":82.3},{"cat":"感染管制","name":"多重抗藥菌防治","mode":"實體","cnt":2288,"hrs":2268,"avgSat":3.63,"respRate":82.3},{"cat":"感染管制","name":"手部衛生實作","mode":"數位","cnt":2282,"hrs":2266.5,"avgSat":3.52,"respRate":81.9},{"cat":"感染管制","name":"新興傳染病應變","mode":"數位","cnt":2241,"hrs":2202,"avgSat":3.53,"respRate":82},{"cat":"消防安全","name":"緊急應變與疏散","mode":"實體","cnt":2221,"hrs":4008,"avgSat":3.56,"respRate":82.1},{"cat":"感染管制","name":"新興傳染病應變","mode":"實體","cnt":2186,"hrs":2153,"avgSat":3.65,"respRate":82},{"cat":"全人醫療","name":"安寧療護概論","mode":"數位","cnt":2148,"hrs":2063,"avgSat":3.51,"respRate":81.5},{"cat":"病人權利與倫理","name":"醫療倫理案例討論","mode":"數位","cnt":2079,"hrs":1976,"avgSat":3.54,"respRate":82},{"cat":"感染管制","name":"多重抗藥菌防治","mode":"數位","cnt":1818,"hrs":1798,"avgSat":3.49,"respRate":82.6},{"cat":"職業安全衛生","name":"職場安全衛生概論","mode":"實體","cnt":1481,"hrs":1461.5,"avgSat":3.59,"respRate":80.8},{"cat":"職業安全衛生","name":"人因危害預防","mode":"實體","cnt":1394,"hrs":1358,"avgSat":3.6,"respRate":81.5},{"cat":"危機管理","name":"醫療糾紛溝通技巧","mode":"實體","cnt":1348,"hrs":1320,"avgSat":3.61,"respRate":80.4},{"cat":"通識專業","name":"溝通與簡報技巧","mode":"數位","cnt":1286,"hrs":1260,"avgSat":3.57,"respRate":83.4},{"cat":"健康促進","name":"員工健康促進","mode":"數位","cnt":1263,"hrs":1227.5,"avgSat":3.54,"respRate":82.7},{"cat":"健康促進","name":"員工健康促進","mode":"實體","cnt":1249,"hrs":1247,"avgSat":3.66,"respRate":80.9},{"cat":"危機管理","name":"異常事件處理","mode":"數位","cnt":1207,"hrs":1186.5,"avgSat":3.54,"respRate":84.4},{"cat":"危機管理","name":"醫療糾紛溝通技巧","mode":"數位","cnt":1195,"hrs":1178,"avgSat":3.55,"respRate":81.6},{"cat":"通識專業","name":"溝通與簡報技巧","mode":"實體","cnt":1154,"hrs":1121.5,"avgSat":3.63,"respRate":81.2},{"cat":"健康促進","name":"壓力調適與紓壓","mode":"實體","cnt":1119,"hrs":1103.5,"avgSat":3.7,"respRate":82.6},{"cat":"危機管理","name":"異常事件處理","mode":"實體","cnt":1092,"hrs":1051.5,"avgSat":3.58,"respRate":84},{"cat":"通識專業","name":"專業新知講座","mode":"實體","cnt":1085,"hrs":1079.5,"avgSat":3.65,"respRate":81.6},{"cat":"通識專業","name":"專業新知講座","mode":"數位","cnt":1041,"hrs":1007,"avgSat":3.55,"respRate":83.7},{"cat":"職業安全衛生","name":"職場安全衛生概論","mode":"數位","cnt":1021,"hrs":1017.5,"avgSat":3.58,"respRate":83.3},{"cat":"健康促進","name":"壓力調適與紓壓","mode":"數位","cnt":952,"hrs":938,"avgSat":3.6,"respRate":81.3},{"cat":"職業安全衛生","name":"人因危害預防","mode":"數位","cnt":878,"hrs":857,"avgSat":3.55,"respRate":82.5}],"hrIssues":[{"id":"T10991","dept":"放射線科","issue":"留停備註與年底上課紀錄衝突","note":"6/1 起留停"},{"id":"T43267","dept":"放射線科","issue":"到職日期空白","note":""},{"id":"T37025","dept":"檢驗科","issue":"留停備註與年底上課紀錄衝突","note":"3/1 起留停"},{"id":"T47739","dept":"檢驗科","issue":"班別空白","note":""},{"id":"A23290","dept":"病歷室","issue":"班別空白","note":""},{"id":"A31933","dept":"總務室","issue":"到職日期空白","note":""},{"id":"M11097","dept":"藥劑部西藥局","issue":"留停備註與年底上課紀錄衝突","note":"4/1 起留停"},{"id":"M30023","dept":"藥劑部西藥局","issue":"到職日期空白","note":"預計12/31離職"},{"id":"N20963","dept":"護理部20病房","issue":"到職日期空白","note":""},{"id":"N45942","dept":"護理部20病房","issue":"班別空白","note":""},{"id":"N54867","dept":"護理部21病房","issue":"班別空白","note":"擔任感管種子講師"},{"id":"N36554","dept":"護理部2F加護病房(ICU)","issue":"到職日期空白","note":""},{"id":"N59591","dept":"護理部30病房","issue":"到職日期空白","note":""},{"id":"N54522","dept":"護理部71病房","issue":"班別空白","note":"預計12/31離職"},{"id":"N08833","dept":"護理部71病房","issue":"班別空白","note":""},{"id":"N23639","dept":"護理部呼吸照護中心(RCC)","issue":"留停備註與年底上課紀錄衝突","note":"7/1 起留停"},{"id":"N29361","dept":"護理部急診室","issue":"班別空白","note":""},{"id":"N05488","dept":"護理部急診室","issue":"留停備註與年底上課紀錄衝突","note":"5/1 起留停"},{"id":"N24982","dept":"護理部洗腎室","issue":"留停備註與年底上課紀錄衝突","note":"4/1 起留停"},{"id":"N15596","dept":"護理部門診室","issue":"班別空白","note":""},{"id":"N33188","dept":"護理部門診室","issue":"到職日期空白","note":""},{"id":"N39221","dept":"護理部門診室","issue":"到職日期空白","note":""},{"id":"N45850","dept":"護理部門診室","issue":"班別空白","note":""},{"id":"N18001","dept":"護理部開刀房","issue":"班別空白","note":""},{"id":"A18384","dept":"轉送組","issue":"到職日期空白","note":""},{"id":"A03298","dept":"醫療事務室","issue":"留停備註與年底上課紀錄衝突","note":"7/1 起留停"},{"id":"A39199","dept":"醫療事務室","issue":"留停備註與年底上課紀錄衝突","note":"5/1 起留停"},{"id":"M22863","dept":"藥劑部西藥局","issue":"班別空白","note":""},{"id":"N44441","dept":"護理部洗腎室","issue":"班別空白","note":""},{"id":"N08146","dept":"護理部洗腎室","issue":"到職日期空白","note":""}],"meta":{"depts":["人事室","復健科","放射線科","會計室","檢驗科","病歷室","總務室","臨床營養科","藥劑部西藥局","護理部20病房","護理部21病房","護理部2F加護病房(ICU)","護理部30病房","護理部71病房","護理部呼吸照護中心(RCC)","護理部急診室","護理部門診室","護理部洗腎室","護理部開刀房","資訊室","轉送組","醫療事務室","行政室"],"campuses":["本院","虎尾分院"],"jobs":["N","A","T","M"],"shifts":["白班","輪班","空白"],"etypes":["正職","約聘","部分工時"],"cats":["性別議題","家暴性侵防治","職業安全衛生","病人權利與倫理","醫療品質病安","危機管理","感染管制","全人醫療","消防安全","資訊安全","無菸醫院","高齡友善","健康促進","通識專業"],"reasons":["主管未每月追蹤進度","無法分析","輪班缺消防演練","部分工時","115下半年新進/試用","輪班/值班衝堂","外訓待補登","留職停薪/產假","平台/系統異常","即將離職"]},"cube":[[18,0,0,0,1,0,0,16,173,75,56.9,[4,3,5,6,1,7,8,4,11,4,9,3,2,0],[16,0,10,0,0,1,0,0,0,0],[0,0,0,0,2,1,9,0,0,11,0,0,0,0],[0,0,0,0,2,1,2,0,0,4,0,0,0,0]],[16,1,0,0,0,2,1,3,34,27,10.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[21,0,1,1,1,2,1,8,106.5,59,29.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,8,0,0,8,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[21,0,1,1,1,1,1,11,156,87.5,38.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,10,0,0,9,0,0,0,0],[0,0,0,1,0,0,1,0,0,0,0,0,0,0]],[11,0,0,0,1,1,1,7,105,38,25.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,7,0,0,5,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[20,0,1,0,0,1,0,20,228.5,89,72.2,[5,12,7,3,8,10,7,7,8,6,5,6,6,8],[20,0,0,0,0,0,0,0,1,1],[0,1,0,0,1,0,13,0,1,11,0,0,0,0],[0,0,0,0,1,0,7,0,0,5,0,0,0,0]],[20,0,1,0,1,0,0,41,415.5,186.5,146.2,[8,15,14,15,12,21,15,20,20,20,22,10,20,19],[41,0,20,0,1,0,0,0,0,0],[0,4,0,0,5,0,26,0,4,14,0,0,0,0],[0,0,0,0,5,0,18,0,0,6,0,0,0,0]],[9,0,0,1,0,0,1,41,593,269.5,145.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,41,0,4,34,0,0,0,0],[0,0,0,0,0,0,7,0,0,0,0,0,0,0]],[13,0,0,1,1,0,1,76,1091,473.5,270.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,75,0,0,73,0,0,0,0],[0,0,0,0,0,0,3,0,0,1,0,0,0,0]],[17,0,0,1,1,2,1,1,17,4,3.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[10,0,0,0,2,0,1,1,29,8,3.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0]],[10,0,0,0,0,1,0,4,57,13.5,13.9,[0,0,0,0,0,1,1,0,4,0,2,0,1,1],[4,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,3,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[2,0,2,0,0,0,0,18,221.5,51.5,64,[3,3,15,7,3,4,1,1,10,8,7,6,12,5],[18,0,0,0,1,0,0,0,0,0],[0,0,0,0,1,0,17,0,0,10,0,0,0,0],[0,0,0,0,1,0,7,0,0,0,0,0,0,0]],[14,0,0,0,0,0,0,12,149.5,45,42.2,[5,3,3,6,5,0,4,2,7,3,3,3,6,1],[12,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,6,0,0,8,0,0,0,0],[0,0,0,0,0,0,4,0,0,6,0,0,0,0]],[8,1,3,0,1,0,0,8,94.5,40.5,28.6,[1,1,0,2,2,1,0,2,5,2,1,2,2,1],[8,0,4,0,0,1,0,0,0,0],[0,0,0,0,0,0,7,0,0,6,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0]],[9,0,0,1,1,2,1,3,39.5,22,10.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,1,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[2,0,2,0,1,0,0,41,562,111.5,144.3,[11,11,31,15,9,9,0,0,28,15,16,4,20,4],[41,0,28,0,2,0,0,1,0,0],[0,0,0,0,0,0,41,0,0,26,0,0,0,0],[0,0,0,0,0,0,15,0,0,0,0,0,0,0]],[17,0,0,1,1,1,0,1,7.5,4.5,3.2,[0,0,1,0,0,0,1,1,1,0,0,1,0,1],[0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[12,0,0,1,0,1,1,2,34,8,6.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[17,0,0,1,0,0,1,34,479.5,239,124.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,34,0,4,28,0,0,0,0],[0,0,0,0,0,0,6,0,0,0,0,0,0,0]],[14,0,0,0,0,0,1,1,17,6,3.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[1,0,2,1,0,0,1,149,1913.5,1187,528.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,145,0,1,132,0,0,0,0],[0,0,0,0,3,0,14,0,0,1,0,0,0,0]],[8,0,3,1,1,1,1,5,82.5,33,17.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,1]],[7,0,2,1,0,1,0,4,29,25,14.1,[3,3,1,3,1,0,1,3,1,3,1,4,2,3],[0,3,0,0,1,0,0,0,0,0],[0,0,0,0,4,1,4,0,0,2,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,1,3,0,0,2,0,2,17.5,11.5,7.3,[2,1,1,2,0,1,1,1,1,0,1,0,1,1],[2,0,0,2,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[8,1,3,0,1,1,0,1,7.5,5.5,4,[1,1,1,1,0,0,0,1,1,0,0,0,1,1],[1,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[16,0,0,1,0,1,0,2,11.5,15.5,7.3,[1,0,2,1,1,1,0,2,0,1,2,1,1,0],[0,2,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[20,0,1,0,1,2,0,27,260,116.5,94.7,[8,10,9,7,7,10,13,12,17,18,14,4,10,19],[27,0,15,27,0,2,0,0,0,0],[0,2,0,0,9,0,14,0,2,7,0,0,0,0],[0,0,0,0,9,0,9,0,0,2,0,0,0,0]],[7,0,2,1,0,0,0,82,794.5,611,284.9,[41,41,1,41,1,1,1,41,0,41,0,82,41,41],[0,77,0,0,5,0,0,0,0,0],[0,0,0,0,81,0,81,0,1,41,0,0,0,0],[0,0,0,0,0,0,0,0,1,0,0,0,0,0]],[4,1,2,0,0,0,1,16,228,109,56.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,16,0,1,16,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,1,2,1,1,17,6,3.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[2,0,2,0,1,2,1,4,61,21,15.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[15,0,0,0,1,0,0,107,1234,407,383.2,[42,21,28,41,23,39,51,25,70,43,27,34,43,42],[107,0,65,0,5,5,3,1,0,1],[0,0,0,0,16,0,72,0,5,49,0,8,0,0],[0,0,0,0,12,0,42,0,0,10,0,0,0,0]],[18,0,0,0,1,2,1,1,12,9,3.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,1,3,0,0,0,1,6,80,46,21.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[18,0,0,0,0,2,1,5,67,37,17.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,4,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[17,1,0,0,0,1,1,5,72,31,17.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,5,0,2,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,1,2,0,1,0,0,7,91.5,29,25.7,[0,0,0,2,1,1,1,1,6,1,1,0,2,3],[7,0,6,0,1,0,0,0,0,0],[0,0,0,0,0,0,6,0,0,6,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[5,0,1,0,2,1,1,1,14,8.5,3.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[17,0,0,1,0,2,0,6,50,31,21.2,[0,2,1,2,3,1,4,4,3,3,4,5,3,2],[0,0,0,6,0,0,0,0,0,0],[2,0,1,0,1,1,2,0,2,3,0,0,1,1],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[10,0,0,0,1,1,1,7,104,41,24.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,7,0,0,7,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[9,0,0,1,1,0,1,61,897.5,382,213,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,61,0,10,55,0,0,0,0],[0,0,0,0,0,0,6,0,0,0,0,0,0,0]],[10,0,0,0,0,0,0,23,280,86.5,80.2,[5,3,4,8,4,7,5,6,20,3,11,8,5,5],[23,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,20,0,0,20,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0]],[4,1,2,0,1,1,0,2,18.5,7.5,6.4,[0,0,0,1,1,1,1,2,2,1,2,0,1,0],[2,0,2,0,0,0,0,0,0,0],[0,0,0,0,1,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[3,0,1,1,0,2,1,23,278,187,80.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,23,0,0,23,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,1,3,0,1,2,1,1,15.5,5,3.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[12,0,0,1,1,2,0,5,58.5,24.5,17.8,[1,0,0,0,1,4,1,2,3,2,2,3,5,2],[0,0,3,5,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,2,0,0,0,0],[0,0,0,0,0,0,3,0,0,1,0,0,0,0]],[21,0,1,1,1,0,1,23,331.5,141,79.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,23,0,0,23,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[11,0,0,0,1,0,1,64,968,378,230.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,9,0,63,0,1,54,0,0,0,0],[0,0,0,0,0,0,10,0,0,1,0,0,0,0]],[17,0,0,1,0,1,1,7,99,51,26.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,6,0,1,6,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[4,0,2,1,1,2,1,3,44,17,11.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[13,0,0,1,1,1,1,8,113,55,29.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,8,0,0,7,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[12,0,0,1,1,0,0,63,813.5,269,226.6,[6,0,0,0,15,24,16,8,47,12,16,18,40,16],[0,16,46,0,1,1,0,0,1,0],[0,0,0,0,0,0,47,0,0,44,0,0,0,0],[0,0,0,0,0,0,19,0,0,16,0,0,0,0]],[6,0,1,0,1,1,0,2,18,12,7.7,[1,0,1,1,1,0,1,1,1,1,1,1,1,1],[2,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,1,1,0,0,1,0,0,0,0],[0,0,0,0,0,1,0,0,0,0,0,0,0,0]],[6,0,1,0,0,2,0,11,88,54,38.7,[1,6,9,8,8,3,9,8,3,4,7,1,4,7],[11,0,0,11,0,0,0,0,0,0],[0,0,0,0,2,1,5,0,2,8,0,0,0,0],[0,0,0,0,0,1,0,0,0,5,0,0,0,0]],[6,0,1,0,1,2,1,1,13,8,3.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,0,1,0,2,24.5,6,7.1,[0,1,0,0,1,0,1,0,2,1,1,0,0,0],[2,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[15,0,0,0,0,2,0,1,8.5,6.5,3.7,[1,1,0,1,0,1,0,0,0,0,0,0,1,1],[1,0,0,1,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,0,2,1,0,0,1,39,553.5,255,140.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,39,0,5,39,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,0,2,1,0,1,1,5,75,28.5,18.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[9,0,0,1,0,2,1,3,40,23,11.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,1,2,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[12,0,0,1,0,0,1,18,263,126,65.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,2,0,17,0,0,12,0,0,0,0],[0,0,0,0,0,0,5,0,0,0,0,0,0,0]],[13,0,0,1,0,1,0,3,48.5,13,9.3,[0,0,0,0,0,0,0,0,1,0,0,2,0,0],[0,3,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,1,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[0,0,1,1,0,2,1,33,383,305,115.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,33,0,0,33,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,1,1,1,2,32,10,7.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[22,1,1,0,0,0,0,62,571,305.5,220,[32,32,33,19,2,50,16,33,43,3,33,1,31,37],[62,0,0,0,5,0,0,0,0,0],[0,0,0,0,1,0,46,0,1,60,0,0,0,0],[0,0,0,0,1,0,0,0,1,14,0,0,0,0]],[2,0,2,0,1,2,0,1,13,4,3.4,[0,0,0,0,1,1,0,0,0,0,0,0,0,0],[1,0,0,1,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,0,2,1,1,0,0,25,321.5,118.5,88.2,[2,2,2,6,7,3,6,5,18,1,10,2,6,7],[0,7,17,0,3,1,1,0,0,0],[0,0,0,0,3,0,18,0,2,24,0,0,0,0],[0,0,0,0,1,0,0,0,0,4,0,0,0,0]],[17,0,0,1,0,0,0,65,550.5,397,227.6,[8,19,17,30,29,17,27,44,44,21,24,43,25,17],[0,62,0,0,2,0,0,1,0,0],[12,0,6,0,6,6,38,0,9,38,0,0,6,6],[0,0,0,0,0,0,12,0,0,15,0,0,0,0]],[21,0,1,1,0,0,1,57,773,414.5,206.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,56,0,2,55,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0]],[21,0,1,1,0,0,0,39,426.5,168.5,137.9,[6,0,13,8,9,18,27,6,21,12,36,4,9,7],[0,37,0,0,0,0,0,2,0,0],[0,0,0,0,7,0,12,0,6,30,0,0,0,0],[0,0,0,0,7,0,2,0,0,14,0,0,0,0]],[4,0,2,1,1,1,0,6,86,26.5,21.3,[0,0,0,1,1,0,1,1,4,0,2,0,1,0],[0,2,4,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[8,0,3,1,0,2,0,8,92,42,27.8,[1,1,2,1,1,2,2,0,1,4,1,2,2,0],[0,0,0,8,1,0,1,0,0,0],[0,0,0,0,1,0,5,0,1,3,0,0,0,0],[0,0,0,0,1,0,3,0,1,1,0,0,0,0]],[0,0,1,1,0,0,1,78,909,705,276,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,78,0,0,78,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,1,2,0,0,1,1,1,14,6,3.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[17,0,0,1,0,2,1,1,16,5,3.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[19,0,1,1,0,1,1,17,245,103.5,59.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,16,0,0,17,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[4,1,2,0,0,1,0,4,43,14.5,14,[0,0,0,1,1,2,2,1,3,2,1,0,1,1],[4,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,2,0,0,0,0],[0,0,0,0,1,0,1,0,0,1,0,0,0,0]],[22,1,1,0,0,1,0,13,130.5,70,48.3,[5,5,5,4,0,11,1,5,7,0,7,0,5,10],[13,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,12,0,0,13,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[3,0,1,1,0,2,0,5,62,21,18,[0,1,1,1,1,0,5,1,1,1,1,1,1,0],[0,0,0,5,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,5,0,0,0,0]],[15,0,0,0,0,2,1,1,13,8,3.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[16,1,0,0,0,0,1,45,595.5,349.5,163,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,41,0,4,41,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,0]],[12,0,0,1,0,1,0,2,27.5,8,6.2,[0,0,0,0,0,0,1,0,2,0,0,0,1,0],[0,2,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[16,1,0,0,0,0,0,23,236,143,83.3,[7,0,4,11,5,1,9,5,11,7,11,6,6,1],[23,0,0,0,1,0,0,1,0,0],[0,0,0,0,4,0,15,0,0,14,0,0,0,0],[0,0,0,0,2,0,7,0,0,6,0,0,0,0]],[4,0,2,1,2,0,1,1,15.5,5,3.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,0,2,0,1,12,3.5,3.5,[1,0,1,0,1,0,1,0,0,0,0,0,0,1],[1,0,0,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[0,0,1,1,0,1,1,54,631.5,500,187.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,54,0,0,53,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[9,0,0,1,0,1,1,4,60,23,14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,1,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[1,0,2,1,0,1,1,9,117,68,31.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,9,0,0,9,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[2,0,2,0,1,0,1,62,946,346,214.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,49,0,1,61,0,0,0,0],[0,0,0,0,1,0,0,0,0,12,0,0,0,0]],[19,0,1,1,0,0,1,46,657,284,161.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,45,0,1,45,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[21,0,1,1,1,0,0,18,182.5,79.5,64.1,[1,1,8,6,5,8,13,4,11,5,16,4,2,5],[0,6,11,0,2,0,0,0,0,0],[1,0,0,0,4,0,5,1,0,14,0,0,1,0],[0,0,0,0,3,0,0,0,0,9,0,0,0,0]],[17,1,0,0,1,1,0,1,7,4.5,3.9,[0,0,1,0,0,1,1,1,1,1,0,1,1,0],[1,0,1,0,0,0,0,0,0,0],[1,0,0,0,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[19,0,1,1,0,1,0,18,174,110,62.9,[0,2,2,10,6,8,8,2,10,0,2,6,8,10],[0,17,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,10,0,2,18,0,0,0,0],[0,0,0,0,0,0,0,0,0,6,0,0,0,0]],[4,0,2,1,1,2,0,4,46.5,14.5,15.2,[1,1,1,1,1,2,3,1,3,1,2,1,1,2],[0,0,3,4,0,0,0,0,0,0],[0,0,0,0,1,0,1,0,1,3,0,0,0,0],[0,0,0,0,1,0,0,0,0,1,0,0,0,0]],[22,1,1,0,0,2,0,23,216,117.5,79.3,[11,11,11,5,0,19,6,11,15,0,14,0,11,13],[23,0,0,23,0,0,1,0,0,0],[0,0,0,0,0,0,17,0,0,23,0,0,0,0],[0,0,0,0,0,0,0,0,0,6,0,0,0,0]],[11,0,0,0,0,0,1,5,61,41,19.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,0,3,1,1,0,0,53,627,233,185.7,[5,11,7,8,9,10,13,11,24,16,14,13,12,13],[0,28,23,0,0,1,0,2,1,0],[0,0,0,0,7,0,36,0,2,35,0,0,0,0],[0,0,0,0,5,0,11,0,0,10,0,0,0,0]],[10,0,0,0,1,1,0,14,165,44,47.6,[6,3,5,6,4,0,4,4,13,4,5,6,3,3],[14,0,13,0,2,0,0,0,0,0],[0,0,0,0,0,0,13,0,0,10,0,0,0,0],[0,0,0,0,0,0,4,0,0,1,0,0,0,0]],[5,0,1,0,0,1,0,29,256.5,162,102.1,[11,5,2,13,11,10,13,9,18,13,17,3,5,11],[29,0,0,0,1,0,0,0,0,0],[4,4,4,0,7,4,16,0,0,20,0,4,4,0],[0,0,0,0,7,0,2,0,0,2,0,0,0,0]],[18,0,0,0,0,1,0,12,105,59.5,44.6,[6,2,6,3,4,4,8,3,9,8,6,6,0,0],[12,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,4,5,0,0,3,0,0,0,0],[0,0,0,0,2,4,3,0,0,1,0,0,0,0]],[20,0,1,0,0,2,0,16,183.5,75,55.9,[3,8,3,2,7,7,9,9,6,2,6,8,9,9],[16,0,0,16,0,0,0,0,0,0],[0,0,0,0,1,0,7,0,0,14,0,0,0,0],[0,0,0,0,1,0,1,0,0,8,0,0,0,0]],[17,1,0,0,0,2,0,5,45.5,33,17.7,[1,2,2,4,1,3,0,4,4,1,2,2,2,1],[5,0,0,5,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,1,3,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[20,0,1,0,0,0,0,21,204.5,109.5,73.7,[2,5,5,8,3,9,10,9,10,12,6,4,7,9],[21,0,0,0,0,0,0,0,0,0],[0,1,0,0,6,0,11,0,1,6,0,0,0,0],[0,0,0,0,6,0,8,0,0,3,0,0,0,0]],[8,0,3,1,0,2,1,5,66,36,18.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[6,0,1,0,0,1,1,11,147,85,39.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,11,0,1,11,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[11,0,0,0,1,0,0,107,1197.5,377,381,[40,37,43,52,28,54,47,33,57,39,37,43,43,28],[107,0,52,0,5,5,0,0,1,0],[0,0,0,0,11,0,73,0,4,66,0,0,4,0],[0,0,0,0,7,0,30,0,0,23,0,0,0,0]],[12,0,0,1,1,1,0,15,196,67.5,53.5,[2,0,0,0,5,6,3,1,9,3,5,4,8,5],[0,6,9,0,1,0,0,0,0,0],[0,0,0,0,1,0,12,0,0,9,0,0,0,0],[0,0,0,0,1,0,5,0,0,2,0,0,0,0]],[19,0,1,1,0,0,0,87,802,585.5,308.7,[1,18,24,53,13,30,63,24,24,1,24,13,35,53],[0,84,0,0,2,0,1,0,0,0],[0,0,0,0,0,0,24,0,18,86,0,0,0,0],[0,0,0,0,0,0,0,0,1,45,0,0,0,0]],[16,1,0,0,0,1,0,3,40.5,18,11.1,[0,0,0,0,0,0,0,0,0,0,3,0,0,0],[3,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[13,0,0,1,1,1,0,3,33.5,7.5,10.2,[1,3,2,1,1,2,2,2,2,1,0,1,2,3],[0,1,2,0,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[8,1,3,0,0,1,0,1,11.5,1.5,3.1,[0,0,0,1,1,0,0,1,1,0,0,0,1,1],[1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,0,3,1,1,1,0,5,38,29,19,[2,2,2,3,1,2,2,1,1,3,2,2,2,2],[0,4,1,0,0,0,0,0,0,0],[0,0,0,0,1,0,3,0,1,2,0,0,0,0],[0,0,0,0,1,0,1,0,1,0,0,0,0,0]],[11,0,0,0,1,1,0,16,184.5,70.5,56.4,[4,10,6,4,3,8,5,3,6,4,8,4,5,2],[16,0,6,0,0,0,0,0,0,0],[0,0,0,0,1,0,11,0,2,9,0,0,0,0],[0,0,0,0,1,0,6,0,0,2,0,0,0,0]],[8,0,3,1,0,1,0,3,23.5,9,10.4,[1,1,1,0,1,2,2,1,2,2,2,2,2,2],[0,2,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0]],[5,0,1,0,0,0,0,121,1025,613.5,427.9,[51,37,15,60,40,31,60,59,89,55,76,16,36,75],[121,0,0,0,7,0,0,0,0,0],[23,23,23,0,15,23,61,0,1,90,0,23,23,0],[0,0,0,0,15,0,15,0,1,21,0,0,0,0]],[20,0,1,0,1,0,1,19,275,117.5,67.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,19,0,0,17,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[2,0,2,0,0,1,0,7,83,27.5,24.1,[3,3,5,5,2,2,0,0,3,5,0,2,2,2],[7,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,7,0,0,2,0,0,0,0],[0,0,0,0,0,0,5,0,0,0,0,0,0,0]],[13,0,0,1,1,0,0,70,870.5,274,245.8,[15,25,28,22,13,22,35,32,43,9,6,31,21,42],[0,26,40,0,4,3,0,1,0,0],[0,0,0,0,8,0,43,0,1,54,0,0,0,0],[0,0,0,0,0,0,7,0,1,26,0,0,0,0]],[9,0,0,1,1,1,0,7,103,34,26.4,[1,0,3,1,1,0,1,1,2,2,0,1,1,1],[0,4,2,0,1,0,0,0,0,0],[0,0,0,0,1,0,6,0,0,1,0,0,0,0],[0,0,0,0,1,0,5,0,0,0,0,0,0,0]],[12,0,0,1,0,2,1,1,17,4,3.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[20,0,1,0,1,2,1,14,189,97.5,50,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,14,0,0,14,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,0,3,1,0,0,1,20,282,155,74.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,19,0,0,16,0,0,0,1],[0,0,0,0,0,0,3,0,0,0,0,0,0,0]],[17,0,0,1,1,0,0,7,76.5,39.5,25.7,[1,1,1,1,2,1,2,3,4,1,3,3,3,3],[0,3,4,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,1,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[21,0,1,1,0,1,1,12,161.5,84,42.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,12,0,0,12,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[9,0,0,1,1,1,1,12,179,74,40.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,12,0,1,10,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[17,1,0,0,0,0,0,27,250.5,173.5,95,[4,4,7,10,11,5,10,16,18,9,8,19,13,8],[27,0,0,0,1,0,0,0,0,0],[4,0,1,0,3,1,16,0,4,13,0,0,1,1],[0,0,0,0,0,0,7,0,0,7,0,0,0,0]],[9,0,0,1,2,0,0,1,12,3,3.8,[0,0,1,1,1,0,0,0,0,1,0,0,0,1],[0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[8,0,3,1,0,0,0,41,407.5,215.5,148.7,[13,12,8,13,7,13,14,10,15,16,17,12,10,14],[0,35,0,0,3,0,0,2,1,0],[0,0,0,0,7,0,25,0,3,23,0,0,0,0],[0,0,0,0,5,0,10,0,1,8,0,0,0,0]],[1,0,2,1,0,2,1,4,47,36,14.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,1,0,1,11,180.5,62,40.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,10,0,1,3,0,0,0,0],[0,0,0,0,0,0,8,0,0,1,0,0,0,0]],[16,1,0,0,0,2,0,2,18,10,7.8,[1,0,0,1,0,0,2,1,1,1,0,1,1,0],[2,0,0,2,0,0,0,0,0,0],[0,0,0,0,1,0,0,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,0,0,1,0,0,0,0]],[16,0,0,1,0,2,0,5,41.5,28,18.3,[4,1,1,2,0,1,3,4,4,0,1,3,3,0],[0,0,0,5,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[18,0,0,0,1,1,1,2,31,12,7.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[20,0,1,0,1,1,1,10,163.5,56,34,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,10,0,0,9,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[9,0,0,1,1,0,0,55,631.5,234,192.8,[15,1,23,13,15,2,21,5,21,24,10,8,19,9],[0,32,21,0,3,0,0,0,0,1],[0,0,0,0,14,0,34,0,1,18,0,0,0,0],[0,0,0,0,14,0,22,0,1,6,0,0,0,0]],[4,0,2,1,1,1,1,5,75,29,17.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,5,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[9,0,0,1,1,2,0,1,9.5,2,3.3,[0,0,0,1,1,0,1,1,1,0,1,0,1,0],[0,0,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[19,0,1,1,1,1,1,3,43,18,10.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[11,0,0,0,0,1,0,2,31,10,7,[0,0,0,0,1,0,0,0,1,0,0,0,0,0],[2,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[8,1,3,0,1,2,0,2,17,7.5,7.6,[2,1,0,1,1,1,1,2,2,1,0,1,0,1],[2,0,2,2,0,0,0,0,0,0],[0,0,0,0,1,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[8,1,3,0,1,0,1,2,30,11,6.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[15,0,0,0,1,1,0,2,17,13,7.2,[2,2,0,2,0,2,0,0,0,0,0,0,2,2],[2,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[8,0,3,1,1,2,0,14,135.5,67,48.6,[5,3,5,3,2,7,7,3,6,8,4,4,1,5],[0,0,6,14,0,0,1,0,0,0],[0,0,0,0,5,0,6,0,1,5,0,0,0,0],[0,0,0,0,5,0,3,0,1,2,0,0,0,0]],[15,0,0,0,1,2,0,14,148.5,53.5,50.3,[7,1,3,4,5,7,9,6,7,4,3,8,6,4],[14,0,7,14,0,0,0,0,0,0],[0,0,0,0,2,0,7,0,4,8,0,0,0,0],[0,0,0,0,1,0,4,0,0,2,0,0,0,0]],[4,1,2,0,0,0,0,9,104.5,56,31.3,[1,1,1,2,2,2,2,2,5,1,6,2,2,1],[9,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,6,0,1,8,0,0,0,0],[0,0,0,0,1,0,0,0,0,1,0,0,0,0]],[21,0,1,1,0,2,1,14,188,101,49.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,14,0,0,14,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[19,0,1,1,1,0,1,11,167,58,39,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,11,0,0,11,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[6,0,1,0,1,0,0,6,48,35.5,22.2,[1,3,3,4,4,1,3,3,3,2,4,1,2,2],[6,0,3,0,0,0,0,0,0,0],[0,0,0,0,1,1,4,0,1,4,0,0,0,0],[0,0,0,0,0,1,0,0,0,1,0,0,0,0]],[11,0,0,0,0,1,1,1,19,18,3.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0]],[16,1,0,0,0,1,1,7,99,59.5,25.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,6,0,0,6,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[16,0,0,1,0,1,1,9,134.5,89,33.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,2,1,0,7,0,1,6,0,0,2,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[17,1,0,0,0,2,1,2,25,17,6.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[10,0,0,0,0,1,1,4,62.5,22,14.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,1,2,0,1,0,1,12,171.5,74,42.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,12,0,1,12,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[13,0,0,1,0,2,0,2,22.5,12.5,7.3,[0,1,1,0,1,1,0,1,1,0,0,1,1,1],[0,0,0,2,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,2,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,0,2,1,0,1,0,5,51,25,16.9,[2,2,2,2,2,3,3,1,2,1,4,2,2,2],[0,4,0,0,0,0,0,1,0,0],[0,0,0,0,1,0,2,0,2,4,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[22,1,1,0,0,2,1,18,236,137,61.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,18,0,0,18,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[6,0,1,0,0,0,1,50,675.5,387,176.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,48,0,1,49,0,0,0,0],[0,0,0,0,0,0,1,0,0,2,0,0,0,0]],[4,0,2,1,1,0,1,29,424.5,177,100.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,29,0,2,29,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[5,0,1,0,0,1,1,19,208,185,66.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,19,0,0,19,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[12,0,0,1,0,2,0,1,11,5,3.8,[0,0,0,0,0,1,0,1,1,1,0,1,1,0],[0,0,0,1,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[19,0,1,1,1,0,0,17,176,101.5,57.8,[0,2,4,8,2,4,9,4,9,0,4,2,6,8],[0,8,9,0,0,0,0,0,0,0],[0,0,0,0,1,0,8,0,2,17,0,0,0,0],[0,0,0,0,0,0,0,0,0,6,0,0,0,0]],[17,0,0,1,1,0,1,3,46,16,10.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,1,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[19,0,1,1,1,1,0,6,54,42,20.6,[0,2,2,4,0,2,4,2,2,0,2,0,2,4],[0,4,2,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,2,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[12,0,0,1,1,1,1,17,267,102,61.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,2,0,17,0,0,14,0,0,0,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0]],[16,0,0,1,2,0,1,2,25,17,8.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[20,0,1,0,0,0,1,5,70.5,39.5,17.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,3,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[21,0,1,1,0,2,0,17,169,83.5,59.6,[3,0,7,4,5,10,10,6,10,5,15,4,6,6],[0,0,0,17,0,0,0,0,0,0],[0,0,0,0,1,0,7,0,0,14,0,0,0,0],[0,0,0,0,1,0,2,0,0,9,0,0,0,0]],[2,0,2,0,1,1,1,13,192,79,48.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,12,0,0,12,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[17,1,0,0,2,1,0,1,16,5,4.1,[0,0,0,0,0,0,0,0,1,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[4,0,2,1,0,2,0,3,38,21,11.4,[0,0,0,0,0,0,1,0,0,0,2,0,0,0],[0,0,0,3,0,0,1,0,0,0],[0,0,0,0,1,0,2,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[14,0,0,0,1,0,0,160,1975,624,573,[50,39,40,55,78,0,57,24,90,46,41,13,60,41],[160,0,86,0,3,4,1,1,0,0],[0,0,0,0,17,0,80,0,0,129,0,0,0,0],[0,0,0,0,5,0,26,0,0,63,0,0,0,0]],[9,0,0,1,0,0,0,20,245,96,70.9,[4,0,4,4,4,0,6,2,6,6,6,6,6,2],[0,20,0,0,0,0,0,0,0,0],[0,0,0,0,4,0,14,0,0,12,0,0,0,0],[0,0,0,0,4,0,4,0,0,2,0,0,0,0]],[16,0,0,1,0,2,1,5,70,44,18.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,5,0,0,4,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[18,0,0,0,0,1,1,10,138,68,37.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,9,0,0,10,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[7,0,2,1,0,0,1,123,1565,1002.5,434.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,0,120,0,0,120,0,0,0,1],[0,0,0,0,1,0,1,0,0,1,0,0,0,0]],[18,0,0,0,2,2,1,1,13.5,9,3.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,0,2,1,0,0,0,32,382.5,137,111.5,[2,3,2,10,12,7,9,8,22,5,16,4,9,7],[0,30,0,0,2,0,0,0,0,0],[1,0,1,0,5,0,23,0,2,27,0,0,1,0],[0,0,0,0,2,0,2,0,0,5,0,0,0,0]],[22,1,1,0,0,1,1,20,252,159.5,71.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,20,0,0,20,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[20,0,1,0,1,1,0,30,298,144,105.7,[12,15,10,8,9,12,11,12,20,13,15,8,11,16],[30,0,20,0,2,0,0,0,0,0],[0,1,0,0,3,0,19,0,1,15,0,0,0,0],[0,0,0,0,3,0,11,0,0,7,0,0,0,0]],[19,0,1,1,1,2,0,1,7,5,4,[0,0,0,1,1,1,0,0,1,0,0,1,1,1],[0,0,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[15,0,0,0,1,1,1,1,17,5,4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[15,0,0,0,2,0,1,1,14,7,3.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[15,0,0,0,1,2,1,3,48.5,18,10.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,1,0,0,0,0],[0,0,0,0,0,0,2,0,0,0,0,0,0,0]],[13,0,0,1,2,0,1,1,19,4,3.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[17,1,0,0,0,0,1,30,418.5,231.5,108.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,0,30,0,3,22,0,0,0,1],[0,0,0,0,0,0,7,0,0,0,0,0,0,0]],[4,1,2,0,0,2,0,4,53,13,14.6,[0,0,0,1,0,1,2,0,3,1,0,0,1,1],[4,0,0,4,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,3,0,0,0,0],[0,0,0,0,0,0,1,0,0,2,0,0,0,0]],[21,0,1,1,0,1,0,10,105.5,50.5,35.7,[0,0,3,3,2,3,6,2,5,2,9,1,2,2],[0,9,0,0,0,0,1,0,0,0],[0,0,0,0,1,0,4,0,1,9,0,0,0,0],[0,0,0,0,1,0,0,0,0,4,0,0,0,0]],[13,0,0,1,0,1,1,3,41,20,11.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[17,0,0,1,0,1,0,4,41.5,27.5,14.5,[0,1,1,2,0,2,0,2,3,0,1,1,0,0],[0,4,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[13,0,0,1,1,2,1,4,56,27,15.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[4,1,2,0,1,1,1,4,58,25.5,14.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,3,0,0,3,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[15,0,0,0,0,0,0,25,279.5,92,89.4,[11,6,7,11,8,9,13,8,17,11,8,11,10,8],[25,0,0,0,2,0,0,1,0,0],[0,0,1,0,6,0,16,0,1,9,0,2,0,0],[0,0,0,0,5,0,11,0,0,1,0,0,0,0]],[8,0,3,1,1,0,1,28,414,186.5,100.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,27,0,1,26,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[10,0,0,0,1,0,0,111,1328.5,413,386.3,[40,17,35,45,32,25,27,33,91,15,52,46,20,32],[111,0,86,0,11,5,0,0,0,0],[0,0,1,1,0,0,93,0,1,95,0,0,1,0],[0,0,0,0,0,0,14,0,1,16,0,0,0,0]],[9,0,0,1,0,1,0,9,121,41.5,30.9,[0,0,6,4,4,0,0,0,0,4,1,2,0,4],[0,9,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,9,0,0,3,0,0,0,0],[0,0,0,0,0,0,6,0,0,0,0,0,0,0]],[15,0,0,0,0,1,1,2,26,17,7.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[19,0,1,1,1,2,1,3,43,18,9.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[3,0,1,1,0,0,0,47,614,228,166.6,[3,4,3,3,4,2,47,4,2,4,2,2,3,1],[0,40,0,0,6,0,1,0,0,0],[1,0,0,1,1,1,2,0,2,43,1,1,0,2],[0,0,0,0,0,0,0,0,1,43,0,0,0,0]],[16,0,0,1,0,0,0,40,407.5,239.5,142.3,[18,3,4,16,5,1,20,15,19,7,13,17,13,4],[0,36,0,0,1,0,3,0,0,0],[0,0,0,0,8,0,20,0,0,32,0,0,0,0],[0,0,0,0,2,0,6,0,0,15,0,0,0,0]],[21,0,1,1,1,2,0,4,40.5,23.5,13.6,[1,0,2,1,0,1,2,1,2,1,4,1,0,1],[0,0,2,4,0,0,0,0,0,0],[0,0,0,0,1,0,2,0,0,3,0,0,0,0],[0,0,0,0,1,0,0,0,0,1,0,0,0,0]],[0,0,1,1,0,2,0,12,40.5,79,42.5,[12,12,0,11,1,12,12,12,1,12,1,1,1,11],[0,0,0,12,2,0,0,0,0,0],[0,0,1,1,0,0,1,0,11,0,0,0,0,1],[0,0,0,0,0,0,0,0,11,0,0,0,0,0]],[21,0,1,1,1,1,0,4,33,16,14.4,[1,0,3,2,1,1,3,2,4,1,4,3,0,3],[0,0,4,0,1,0,0,0,0,0],[1,1,0,1,0,0,2,1,0,3,0,0,1,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[12,0,0,1,1,0,1,74,1108.5,457.5,261.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,9,0,71,0,0,52,0,0,0,0],[0,0,0,1,0,0,21,0,0,2,0,0,0,0]],[10,0,0,0,0,0,1,9,117,68,31.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,9,0,0,8,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[18,0,0,0,0,0,0,71,740,367.5,251.3,[15,8,18,26,7,19,38,19,41,29,37,12,6,0],[71,0,0,0,2,0,3,0,1,0],[0,0,0,0,4,7,43,0,0,35,0,0,0,0],[0,0,0,0,4,7,25,0,0,17,0,0,0,0]],[2,0,2,0,1,1,0,6,66,25.5,20,[0,0,3,3,3,3,0,0,0,3,0,3,3,3],[6,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,6,0,0,3,0,0,0,0],[0,0,0,0,0,0,3,0,0,0,0,0,0,0]],[6,0,1,0,1,0,1,2,32.5,13,6.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[8,0,3,1,0,1,1,4,72,31.5,14.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[4,1,2,0,1,2,1,1,12,9,3.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[12,0,0,1,0,0,0,15,177.5,70,50.4,[4,0,0,0,5,8,2,3,10,5,6,5,9,6],[0,14,0,0,1,0,0,0,0,0],[0,1,1,1,0,0,13,0,0,7,0,0,0,0],[0,0,0,0,0,0,7,0,0,1,0,0,0,0]],[5,0,1,0,0,0,1,48,524,462.5,167.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,47,0,0,47,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[11,0,0,0,0,0,0,15,185,55.5,52.8,[3,7,5,4,6,7,5,2,6,4,7,4,5,2],[15,0,0,0,1,0,0,0,0,0],[0,0,0,0,1,0,10,0,2,11,0,0,0,0],[0,0,0,0,1,0,3,0,0,2,0,0,0,0]],[20,0,1,0,0,2,1,8,106.5,69.5,27.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,8,0,0,7,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[13,0,0,1,0,0,0,14,169.5,54,48.7,[5,5,4,3,4,5,7,5,7,2,2,9,5,8],[0,13,0,0,1,0,0,0,0,0],[0,0,0,0,1,0,9,0,0,9,0,0,0,0],[0,0,0,0,0,0,4,0,0,5,0,0,0,0]],[20,0,1,0,0,1,1,6,75.5,48,21.5,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,6,0,0,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[14,0,0,0,1,1,0,17,210,48.5,59.7,[3,4,2,5,10,0,4,5,15,7,7,1,11,3],[17,0,15,0,0,0,0,0,0,0],[0,0,0,0,2,0,10,0,0,11,0,0,0,0],[0,0,0,0,0,0,6,0,0,5,0,0,0,0]],[17,1,0,0,1,0,0,4,23,23,14.3,[0,3,0,2,3,0,3,3,2,2,3,4,1,1],[4,0,2,0,0,0,0,0,0,0],[2,0,2,0,0,2,1,0,2,2,0,0,2,2],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[6,0,1,0,0,0,0,99,821.5,586,348.5,[21,27,43,47,46,22,59,31,39,41,48,14,30,34],[99,0,0,0,9,0,2,0,1,0],[0,0,1,0,17,21,57,7,10,67,0,0,1,8],[0,0,0,0,0,12,3,0,1,21,0,0,0,0]],[1,0,2,1,0,1,0,1,11,8,3,[0,0,0,0,0,0,0,0,0,1,0,0,0,0],[0,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[18,0,0,0,0,0,1,83,1090,640.5,296.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,80,0,0,78,0,0,0,1],[0,0,0,0,0,0,4,0,0,3,0,0,0,0]],[17,1,0,0,1,1,1,1,16,5,3.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[6,0,1,0,0,1,0,28,247,168.5,96,[6,4,8,13,10,4,16,5,12,14,10,2,7,7],[28,0,0,0,1,0,0,0,0,0],[0,0,0,0,4,6,16,3,1,17,0,0,0,3],[0,0,0,0,0,3,4,0,0,6,0,0,0,0]],[7,0,2,1,0,1,1,8,96,68,28.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,8,0,0,8,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[16,0,0,1,0,0,1,71,976.5,578,258.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,2,0,59,0,2,55,0,0,0,0],[0,0,0,1,1,0,14,0,0,10,0,0,0,0]],[18,0,0,0,1,1,0,2,16.5,9.5,6.8,[1,1,1,1,0,2,1,1,2,1,2,1,0,0],[2,0,2,0,0,0,0,0,0,0],[0,0,0,0,1,0,1,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,0,0]],[12,0,0,1,1,2,1,4,58,25,14.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,4,0,0,4,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[18,0,0,0,0,2,0,4,39,29.5,15,[0,0,0,1,0,0,1,1,1,3,2,0,0,0],[4,0,0,4,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,0,0,0,0,0],[0,0,0,0,0,0,4,0,0,0,0,0,0,0]],[0,0,1,1,0,1,0,20,70,140,70.4,[20,20,0,20,0,20,20,20,0,20,0,0,0,20],[0,20,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,20,0,0,0,0,0],[0,0,0,0,0,0,0,0,20,0,0,0,0,0]],[15,0,0,0,0,0,1,14,196.5,105.5,50.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,13,0,0,12,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0]],[8,1,3,0,2,0,1,1,14,9,3.7,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[13,0,0,1,2,1,1,1,12,8.5,4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[19,0,1,1,0,2,1,3,48,14,10.1,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,3,0,0,3,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[3,0,1,1,0,0,1,143,1796,1111.5,508.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,143,0,0,142,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[17,1,0,0,1,0,1,1,18,5,4.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[13,0,0,1,0,0,1,24,349.5,154.5,85.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,24,0,2,23,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[14,0,0,0,1,2,0,10,110,41,35.6,[4,2,2,3,3,0,2,3,7,5,3,1,6,4],[10,0,6,10,1,1,0,0,0,0],[0,0,0,0,2,0,8,0,0,5,0,0,0,0],[0,0,0,0,2,0,3,0,0,0,0,0,0,0]],[18,0,0,0,1,0,1,10,129,74,35.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,9,0,0,10,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[4,0,2,1,0,2,1,1,14,6,3.3,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[2,0,2,0,0,2,0,2,28.5,4.5,6.7,[1,1,2,1,0,0,0,0,2,1,1,0,1,0],[2,0,0,2,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,0,1,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0]],[1,0,2,1,0,0,0,54,468,422,194.6,[30,15,2,15,17,17,1,1,2,26,0,43,16,13],[0,49,0,0,4,0,0,0,1,0],[0,0,0,0,0,0,54,0,13,28,0,0,0,0],[0,0,0,0,0,0,26,0,0,0,0,0,0,0]],[2,0,2,0,0,1,1,11,171,59,38.9,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,9,0,0,11,0,0,0,0],[0,0,0,0,0,0,0,0,0,2,0,0,0,0]],[17,1,0,0,0,1,0,11,101.5,68,40.1,[3,4,5,4,1,6,2,7,9,2,2,4,3,3],[11,0,0,0,1,0,0,0,0,0],[1,0,0,0,1,0,9,0,0,9,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0]],[6,0,1,0,0,2,1,6,85,43,21.8,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,6,0,0,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[22,1,1,0,0,0,1,82,1073,609.5,287.2,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,81,0,0,82,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,0,0,0,0]],[1,0,2,1,0,2,0,1,7.5,7.5,3.7,[1,0,0,0,1,1,0,0,0,0,0,1,1,0],[0,0,0,1,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]],[0,0,1,1,0,0,0,21,73.5,147,77.3,[21,21,0,21,0,21,21,21,0,21,0,0,0,21],[0,21,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,21,0,0,0,0,0],[0,0,0,0,0,0,0,0,21,0,0,0,0,0]],[8,1,3,0,0,0,0,7,66.5,36.5,24.6,[3,3,1,3,0,2,2,2,1,4,3,1,3,3],[7,0,0,0,1,0,0,0,0,0],[0,0,0,0,2,0,5,0,1,3,0,0,0,0],[0,0,0,0,1,0,2,0,0,0,0,0,0,0]],[6,0,1,0,1,2,0,2,15.5,10,7,[1,0,1,1,1,0,1,1,1,2,1,0,1,1],[2,0,1,2,0,0,0,0,0,0],[0,0,0,0,0,1,1,0,0,0,0,0,0,0],[0,0,0,0,0,1,1,0,0,0,0,0,0,0]],[13,0,0,1,1,2,0,8,95,28.5,29.5,[2,4,4,2,3,4,4,5,5,1,1,4,4,6],[0,0,5,8,0,0,0,0,0,0],[0,0,0,0,1,0,5,0,0,6,0,0,0,0],[0,0,0,0,0,0,1,0,0,3,0,0,0,0]],[2,0,2,0,0,0,1,53,797.5,323,188.4,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,43,0,0,50,0,0,0,0],[0,0,0,0,1,0,2,0,0,9,0,0,0,0]],[19,0,1,1,0,2,0,6,53,39,22.2,[0,1,2,4,1,2,4,2,2,0,2,1,3,4],[0,0,0,6,0,0,0,0,0,0],[0,0,0,0,0,0,2,0,1,6,0,0,0,0],[0,0,0,0,0,0,0,0,0,3,0,0,0,0]],[10,0,0,0,1,0,1,44,666,260,155,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,0,43,0,0,43,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0]],[15,0,0,0,1,0,1,46,686.5,321,164.6,[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,4,0,43,0,0,39,0,0,0,0],[0,0,0,0,2,0,5,0,0,1,0,0,0,0]]],"urgent":[{"id":"T27648","campus":"本院","dept":"復健科","job":"T","shift":"白班","track":"是","shortHrs":2,"missing":"資訊安全(缺2)","reason":"數位學習平台或系統紀錄異常（備註：數位學習平台無法登入，已報修）"},{"id":"T46234","campus":"本院","dept":"復健科","job":"T","shift":"白班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"無法分析"},{"id":"T52514","campus":"本院","dept":"放射線科","job":"T","shift":"輪班","track":"否","shortHrs":2,"missing":"消防安全(缺2)","reason":"主管未每月追蹤進度；輪班可能與實體消防演練時段衝突"},{"id":"T22198","campus":"本院","dept":"檢驗科","job":"T","shift":"白班","track":"是","shortHrs":0.5,"missing":"高齡友善(缺0.5)","reason":"無法分析"},{"id":"T27095","campus":"本院","dept":"檢驗科","job":"T","shift":"輪班","track":"是","shortHrs":0.5,"missing":"無菸醫院(缺0.5)","reason":"無法分析"},{"id":"T03104","campus":"本院","dept":"檢驗科","job":"T","shift":"輪班","track":"是","shortHrs":2,"missing":"消防安全(缺1)、通識專業(缺1)","reason":"新進/試用期尚在補訓（備註：試用期間，課程補修中）；輪班可能與實體消防演練時段衝突"},{"id":"T38189","campus":"本院","dept":"檢驗科","job":"T","shift":"輪班","track":"是","shortHrs":0.5,"missing":"消防安全(缺0.5)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"T40810","campus":"本院","dept":"檢驗科","job":"T","shift":"輪班","track":"是","shortHrs":0.5,"missing":"消防安全(缺0.5)","reason":"輪班/值班與實體課程衝堂（備註：夜班無法參加實體消防演練）"},{"id":"T45082","campus":"本院","dept":"檢驗科","job":"T","shift":"輪班","track":"是","shortHrs":1,"missing":"消防安全(缺1)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"T58245","campus":"本院","dept":"檢驗科","job":"T","shift":"白班","track":"是","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"無法分析"},{"id":"T09946","campus":"本院","dept":"檢驗科","job":"T","shift":"白班","track":"是","shortHrs":0.5,"missing":"無菸醫院(缺0.5)","reason":"無法分析"},{"id":"A16937","campus":"本院","dept":"病歷室","job":"A","shift":"白班","track":"否","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"主管未每月追蹤進度"},{"id":"A08163","campus":"本院","dept":"病歷室","job":"A","shift":"白班","track":"否","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"主管未每月追蹤進度"},{"id":"A14725","campus":"本院","dept":"總務室","job":"A","shift":"輪班","track":"否","shortHrs":1,"missing":"高齡友善(缺1)","reason":"主管未每月追蹤進度"},{"id":"A03104","campus":"本院","dept":"總務室","job":"A","shift":"白班","track":"否","shortHrs":1,"missing":"高齡友善(缺1)","reason":"主管未每月追蹤進度"},{"id":"A35801","campus":"本院","dept":"總務室","job":"A","shift":"白班","track":"否","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"主管未每月追蹤進度"},{"id":"A50325","campus":"本院","dept":"總務室","job":"A","shift":"白班","track":"否","shortHrs":0.5,"missing":"高齡友善(缺0.5)","reason":"主管未每月追蹤進度"},{"id":"T08882","campus":"本院","dept":"臨床營養科","job":"T","shift":"白班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"無法分析"},{"id":"M12454","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"白班","track":"是","shortHrs":2,"missing":"家暴性侵防治(缺1)、無菸醫院(缺1)","reason":"新進/試用期尚在補訓（備註：新人，尚未排到實體課）；部分工時人員在院時數較少"},{"id":"M13905","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"無法分析"},{"id":"M21113","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":2,"missing":"消防安全(缺2)","reason":"輪班/值班與實體課程衝堂（備註：大夜班，實體課時間都撞班）"},{"id":"M41851","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"白班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"無法分析"},{"id":"M47262","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":1,"missing":"消防安全(缺1)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"M49005","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":1,"missing":"職業安全衛生(缺1)","reason":"無法分析"},{"id":"M53281","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"白班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"無法分析"},{"id":"M63406","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":1.5,"missing":"消防安全(缺1.5)","reason":"留職停薪/產假影響進度（備註：產假+育嬰留停（7~11月））；輪班可能與實體消防演練時段衝突"},{"id":"M66576","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"白班","track":"是","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"無法分析"},{"id":"M66627","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":2,"missing":"感染管制(缺2)","reason":"外訓/學會時數待補登（備註：已參加外院感控研習，證明待補登）；部分工時人員在院時數較少"},{"id":"M67904","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"無法分析"},{"id":"M68960","campus":"本院","dept":"藥劑部西藥局","job":"M","shift":"輪班","track":"是","shortHrs":2,"missing":"消防安全(缺2)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"N12687","campus":"本院","dept":"護理部20病房","job":"N","shift":"輪班","track":"是","shortHrs":1,"missing":"高齡友善(缺1)","reason":"即將離職（備註：12月中離職）"},{"id":"N14866","campus":"本院","dept":"護理部20病房","job":"N","shift":"輪班","track":"是","shortHrs":1,"missing":"消防安全(缺1)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"N46333","campus":"本院","dept":"護理部20病房","job":"N","shift":"輪班","track":"是","shortHrs":2,"missing":"消防安全(缺2)","reason":"輪班可能與實體消防演練時段衝突"},{"id":"N47850","campus":"本院","dept":"護理部20病房","job":"N","shift":"輪班","track":"是","shortHrs":1,"missing":"全人醫療(缺1)","reason":"無法分析"},{"id":"N51515","campus":"本院","dept":"護理部20病房","job":"N","shift":"白班","track":"是","shortHrs":1,"missing":"無菸醫院(缺1)","reason":"無法分析"},{"id":"N53172","campus":"本院","dept":"護理部20病房","job":"N","shift":"輪班","track":"是","shortHrs":1,"missing":"職業安全衛生(缺1)","reason":"無法分析"},{"id":"N22726","campus":"本院","dept":"護理部21病房","job":"N","shift":"輪班","track":"否","shortHrs":2,"missing":"消防安全(缺2)","reason":"主管未每月追蹤進度；輪班可能與實體消防演練時段衝突"},{"id":"N36522","campus":"本院","dept":"護理部21病房","job":"N","shift":"輪班","track":"否","shortHrs":1.5,"missing":"消防安全(缺1.5)","reason":"輪班/值班與實體課程衝堂（備註：大夜班，實體課時間都撞班）；主管未每月追蹤進度"},{"id":"N37566","campus":"本院","dept":"護理部21病房","job":"N","shift":"輪班","track":"否","shortHrs":1,"missing":"高齡友善(缺1)","reason":"主管未每月追蹤進度"},{"id":"N42492","campus":"本院","dept":"護理部21病房","job":"N","shift":"輪班","track":"否","shortHrs":2,"missing":"消防安全(缺2)","reason":"輪班/值班與實體課程衝堂（備註：消防演練時段剛好值班）；主管未每月追蹤進度"}]};
+
+    const $ = (id) => document.getElementById(id);
+    const state = { campus: -1, dept: -1, job: -1, track: -1, shift: -1, etype: -1, tab: 'overview' };
+
+    // Populate dropdowns
+    function initFilters() {
+      DATA.meta.campuses.forEach((v, i) => $('fCampus').add(new Option(v, i)));
+      DATA.meta.depts.forEach((v, i) => $('fDept').add(new Option(v, i)));
+      const jobLabels = { N: 'N - 護理', A: 'A - 行政', T: 'T - 醫事技術', M: 'M - 藥事' };
+      DATA.meta.jobs.forEach((v, i) => $('fJob').add(new Option(jobLabels[v] || v, i)));
+      DATA.meta.shifts.forEach((v, i) => $('fShift').add(new Option(v, i)));
+      DATA.meta.etypes.forEach((v, i) => $('fEtype').add(new Option(v, i)));
+
+      ['fCampus', 'fDept', 'fJob', 'fTrack', 'fShift', 'fEtype'].forEach((id) => {
+        $(id).addEventListener('change', () => {
+          state.campus = parseInt($('fCampus').value, 10);
+          state.dept = parseInt($('fDept').value, 10);
+          state.job = parseInt($('fJob').value, 10);
+          state.track = parseInt($('fTrack').value, 10);
+          state.shift = parseInt($('fShift').value, 10);
+          state.etype = parseInt($('fEtype').value, 10);
+          renderAll();
+        });
+      });
+
+      $('resetFiltersBtn').addEventListener('click', () => {
+        ['fCampus', 'fDept', 'fJob', 'fTrack', 'fShift', 'fEtype'].forEach((id) => { $(id).value = '-1'; });
+        state.campus = state.dept = state.job = state.track = state.shift = state.etype = -1;
+        renderAll();
+      });
+
+      $('toggleFiltersBtn').addEventListener('click', () => {
+        $('filterPanel').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.dataset.tab === state.tab;
+            b.className = active
+              ? 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition text-[var(--muted-foreground)] hover:bg-[var(--card)]';
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => {
+            p.classList.toggle('hidden', p.id !== 'tab-' + state.tab);
+          });
+          if (state.tab === 'courses') renderMonthlyChart();
+        });
+      });
+
+      $('urgentSearch').addEventListener('input', renderUrgentTable);
+      $('courseModeFilter').addEventListener('change', renderCourseTable);
+      $('courseSearch').addEventListener('input', renderCourseTable);
+      $('hrIssueFilter').addEventListener('change', renderHrTable);
+    }
+
+    function filterCube() {
+      return DATA.cube.filter((b) =>
+        (state.dept === -1 || b[0] === state.dept) &&
+        (state.campus === -1 || b[1] === state.campus) &&
+        (state.job === -1 || b[2] === state.job) &&
+        (state.track === -1 || b[3] === state.track) &&
+        (state.shift === -1 || b[4] === state.shift) &&
+        (state.etype === -1 || b[5] === state.etype)
+      );
+    }
+
+    function renderBarRow(label, count, total, pctText, colorVar, onClickAttr = '') {
+      const pct = total > 0 ? Math.round((count / total) * 1000) / 10 : 0;
+      const clickCls = onClickAttr ? 'cursor-pointer hover:bg-[var(--background)] px-2 py-1 -mx-2 rounded-lg transition' : '';
+      return `
+        <div class="${clickCls}" ${onClickAttr}>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="truncate font-medium">${label}</span>
+            <span class="shrink-0 tabular-nums text-[var(--muted-foreground)]">${pctText}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width:${Math.min(100, pct)}%; background:var(${colorVar})"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const rows = filterCube();
+      let total = 0, pass = 0, fail = 0, dig = 0, phy = 0, sat = 0;
+      const trackAgg = [[0,0],[0,0]]; // [0]=否 [total,pass], [1]=是 [total,pass]
+      const jobAgg = DATA.meta.jobs.map(() => [0, 0]);
+      const campusAgg = DATA.meta.campuses.map(() => [0, 0]);
+      const shiftAgg = DATA.meta.shifts.map(() => [0, 0]);
+      const deptAgg = DATA.meta.depts.map(() => [0, 0]);
+      const missCatAgg = new Array(14).fill(0);
+      const reasonAgg = new Array(10).fill(0);
+      const topAnyAgg = new Array(14).fill(0);
+      const topSoloAgg = new Array(14).fill(0);
+
+      for (const b of rows) {
+        const [d, c, j, tr, sh, et, p, n, dH, pH, sSum, mc, rc, tc, sc] = b;
+        total += n;
+        if (p === 1) pass += n; else fail += n;
+        dig += dH; phy += pH; sat += sSum;
+        trackAgg[tr][0] += n; if (p === 1) trackAgg[tr][1] += n;
+        jobAgg[j][0] += n; if (p === 1) jobAgg[j][1] += n;
+        campusAgg[c][0] += n; if (p === 1) campusAgg[c][1] += n;
+        shiftAgg[sh][0] += n; if (p === 1) shiftAgg[sh][1] += n;
+        deptAgg[d][0] += n; if (p === 1) deptAgg[d][1] += n;
+        for (let i = 0; i < 14; i++) {
+          missCatAgg[i] += mc[i];
+          topAnyAgg[i] += tc[i];
+          topSoloAgg[i] += sc[i];
+        }
+        for (let i = 0; i < 10; i++) reasonAgg[i] += rc[i];
+      }
+
+      const passRate = total > 0 ? ((pass / total) * 100).toFixed(1) : '0.0';
+      $('filterReadout').textContent = `目前顯示：${total.toLocaleString()} 名同仁（佔全院 ${((total / 5000) * 100).toFixed(1)}%）`;
+      $('kpiTotal').textContent = total.toLocaleString() + ' 人';
+      $('kpiSplit').textContent = `達標 ${pass.toLocaleString()} 人｜未達標 ${fail.toLocaleString()} 人`;
+      $('kpiPassRate').textContent = passRate + '%';
+      $('kpiFailCnt').textContent = `未達標 ${fail.toLocaleString()} 人`;
+      $('kpiPassBar').style.width = passRate + '%';
+      $('kpiAvgHrs').textContent = total > 0 ? ((dig + phy) / total).toFixed(1) + ' hr' : '-';
+      $('kpiHrsSplit').textContent = total > 0 ? `數位 ${(dig / total).toFixed(1)} hr｜實體 ${(phy / total).toFixed(1)} hr` : '-';
+      $('kpiSat').textContent = total > 0 ? (sat / total).toFixed(2) + ' 分' : '-';
+
+      // Track comparison
+      const tYesPct = trackAgg[1][0] > 0 ? (trackAgg[1][1] / trackAgg[1][0]) * 100 : 0;
+      const tNoPct = trackAgg[0][0] > 0 ? (trackAgg[0][1] / trackAgg[0][0]) * 100 : 0;
+      $('trackGapBadge').textContent = (trackAgg[1][0] && trackAgg[0][0])
+        ? `差距 ${(tYesPct - tNoPct >= 0 ? '+' : '') + (tYesPct - tNoPct).toFixed(1)}%`
+        : '單一狀態';
+      $('trackCompare').innerHTML =
+        renderBarRow('主管每月追蹤：是', trackAgg[1][1], trackAgg[1][0], `${trackAgg[1][1]}/${trackAgg[1][0]} (${tYesPct.toFixed(1)}%)`, '--success') +
+        renderBarRow('主管每月追蹤：否', trackAgg[0][1], trackAgg[0][0], `${trackAgg[0][1]}/${trackAgg[0][0]} (${tNoPct.toFixed(1)}%)`, '--error');
+
+      // Job breakdown
+      const jobFull = { N: '護理 (N)', A: '行政 (A)', T: '醫事技術 (T)', M: '藥事 (M)' };
+      $('jobBreakdown').innerHTML = DATA.meta.jobs
+        .map((j, i) => {
+          const [t, p] = jobAgg[i];
+          if (t === 0) return '';
+          const pct = ((p / t) * 100).toFixed(1);
+          return renderBarRow(jobFull[j] || j, p, t, `${p}/${t} (${pct}%)`, '--chart-' + ((i % 4) + 1));
+        }).join('') || '<div class="text-[var(--muted-foreground)]">無符合資料</div>';
+
+      // Campus & Shift breakdown
+      let csHtml = '';
+      DATA.meta.campuses.forEach((c, i) => {
+        const [t, p] = campusAgg[i];
+        if (t > 0) csHtml += renderBarRow(`院區：${c}`, p, t, `${p}/${t} (${((p/t)*100).toFixed(1)}%)`, '--chart-1');
+      });
+      DATA.meta.shifts.forEach((s, i) => {
+        const [t, p] = shiftAgg[i];
+        if (t > 0) csHtml += renderBarRow(`班別：${s}`, p, t, `${p}/${t} (${((p/t)*100).toFixed(1)}%)`, s === '輪班' ? '--warning' : '--chart-2');
+      });
+      $('campusShiftBreakdown').innerHTML = csHtml || '<div class="text-[var(--muted-foreground)]">無符合資料</div>';
+
+      // Dept Ranking
+      const deptRows = DATA.meta.depts
+        .map((name, i) => ({ i, name, total: deptAgg[i][0], pass: deptAgg[i][1], rate: deptAgg[i][0] > 0 ? (deptAgg[i][1] / deptAgg[i][0]) * 100 : 0 }))
+        .filter((d) => d.total > 0)
+        .sort((a, b) => a.rate - b.rate);
+      $('deptCountLabel').textContent = `顯示 ${deptRows.length} 個單位`;
+      $('deptRanking').innerHTML = deptRows.map((d) => {
+        const color = d.rate < 45 ? '--error' : (d.rate < 60 ? '--warning' : '--success');
+        const tag = state.dept === d.i ? ' (已選取)' : '';
+        return renderBarRow(d.name + tag, d.pass, d.total, `${d.pass}/${d.total} (${d.rate.toFixed(1)}%)`, color, `onclick="toggleDept(${d.i})"`);
+      }).join('');
+
+      // Tab 2: Missing Categories
+      const mcSorted = DATA.meta.cats.map((name, i) => ({ name, cnt: missCatAgg[i] })).filter((x) => x.cnt > 0).sort((a, b) => b.cnt - a.cnt);
+      const maxMc = mcSorted.length ? mcSorted[0].cnt : 1;
+      $('missingCatsChart').innerHTML = mcSorted.map((x) =>
+        renderBarRow(x.name, x.cnt, fail || 1, `${x.cnt.toLocaleString()} 人 (${fail ? ((x.cnt/fail)*100).toFixed(1) : 0}%)`, x.name === '消防安全' ? '--error' : '--chart-3')
+      ).join('') || '<div class="text-[var(--muted-foreground)]">篩選條件下無人未達標</div>';
+
+      // Tab 2: Reasons
+      const rcSorted = DATA.meta.reasons.map((name, i) => ({ name, cnt: reasonAgg[i] })).filter((x) => x.cnt > 0).sort((a, b) => b.cnt - a.cnt);
+      $('reasonChart').innerHTML = rcSorted.map((x) =>
+        renderBarRow(x.name, x.cnt, fail || 1, `${x.cnt.toLocaleString()} 人 (${fail ? ((x.cnt/fail)*100).toFixed(1) : 0}%)`, x.name === '無法分析' ? '--warning' : '--chart-4')
+      ).join('') || '<div class="text-[var(--muted-foreground)]">篩選條件下無人未達標</div>';
+
+      // Tab 3: Top Training Categories
+      const topSorted = DATA.meta.cats.map((name, i) => ({ name, any: topAnyAgg[i], solo: topSoloAgg[i] })).filter((x) => x.any > 0).sort((a, b) => b.any - a.any);
+      $('topTrainingChart').innerHTML = topSorted.map((x) => {
+        const pctAny = total > 0 ? ((x.any / total) * 100).toFixed(1) : '0.0';
+        return `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="truncate font-medium">${x.name}</span>
+              <span class="shrink-0 tabular-nums text-[var(--muted-foreground)]">單獨 ${x.solo.toLocaleString()}｜含並列 ${x.any.toLocaleString()} (${pctAny}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] overflow-hidden relative">
+              <div class="h-full rounded-full opacity-40" style="width:${pctAny}%; background:var(--chart-1)"></div>
+              <div class="h-full rounded-full absolute top-0 left-0" style="width:${total > 0 ? ((x.solo/total)*100).toFixed(1) : 0}%; background:var(--chart-1)"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderUrgentTable();
+    }
+
+    window.toggleDept = function(idx) {
+      state.dept = (state.dept === idx) ? -1 : idx;
+      $('fDept').value = String(state.dept);
+      renderAll();
+    };
+
+    function renderMonthlyChart() {
+      const ms = DATA.monthly;
+      const w = 680, h = 230, padL = 44, padR = 16, padT = 18, padB = 34;
+      const innerW = w - padL - padR, innerH = h - padT - padB;
+      const maxVal = Math.max(...ms.map((m) => m.digCnt + m.phyCnt));
+      const barW = innerW / ms.length * 0.62;
+      const step = innerW / ms.length;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[540px] h-auto select-none">`;
+      // Grid lines
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + innerH - (innerH * g / 4);
+        const val = Math.round(maxVal * g / 4);
+        svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>`;
+      }
+
+      ms.forEach((m, idx) => {
+        const x = padL + idx * step + (step - barW) / 2;
+        const digH = (m.digCnt / maxVal) * innerH;
+        const phyH = (m.phyCnt / maxVal) * innerH;
+        const yPhy = padT + innerH - phyH;
+        const yDig = yPhy - digH;
+        svg += `<rect x="${x}" y="${yDig}" width="${barW}" height="${digH}" rx="2" fill="var(--chart-1)"><title>${m.ym} 數位：${m.digCnt.toLocaleString()} 人次 (${m.digHrs}hr)</title></rect>`;
+        svg += `<rect x="${x}" y="${yPhy}" width="${barW}" height="${phyH}" rx="2" fill="var(--chart-2)"><title>${m.ym} 實體：${m.phyCnt.toLocaleString()} 人次 (${m.phyHrs}hr)</title></rect>`;
+        svg += `<text x="${x + barW/2}" y="${h - 10}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${m.ym.slice(5)}月</text>`;
+      });
+
+      // Legend
+      svg += `<rect x="${padL}" y="2" width="10" height="10" rx="2" fill="var(--chart-1)" /><text x="${padL+14}" y="11" font-size="12" fill="var(--foreground)">數位課程人次</text>`;
+      svg += `<rect x="${padL+105}" y="2" width="10" height="10" rx="2" fill="var(--chart-2)" /><text x="${padL+119}" y="11" font-size="12" fill="var(--foreground)">實體課程人次</text>`;
+      svg += `</svg>`;
+      $('monthlyChart').innerHTML = svg;
+    }
+
+    function renderUrgentTable() {
+      const q = ($('urgentSearch').value || '').trim().toLowerCase();
+      const list = DATA.urgent.filter((u) => {
+        if (state.campus !== -1 && u.campus !== DATA.meta.campuses[state.campus]) return false;
+        if (state.dept !== -1 && u.dept !== DATA.meta.depts[state.dept]) return false;
+        if (state.job !== -1 && u.job !== DATA.meta.jobs[state.job]) return false;
+        if (state.shift !== -1 && u.shift !== DATA.meta.shifts[state.shift]) return false;
+        if (q && !(u.id.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q) || u.missing.toLowerCase().includes(q) || u.reason.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      $('urgentTableBody').innerHTML = list.map((u) => `
+        <tr class="hover:bg-[var(--background)]">
+          <td class="py-2 pr-3 font-mono font-medium">${u.id}</td>
+          <td class="py-2 pr-3">${u.campus}</td>
+          <td class="py-2 pr-3">${u.dept}</td>
+          <td class="py-2 pr-3">${u.shift}</td>
+          <td class="py-2 pr-3">${u.track}</td>
+          <td class="py-2 pr-3 tabular-nums font-semibold text-[var(--error)]">${u.shortHrs} hr</td>
+          <td class="py-2 pr-3">${u.missing}</td>
+          <td class="py-2 text-[var(--muted-foreground)]">${u.reason}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="py-4 text-center text-[var(--muted-foreground)]">無符合條件的急迫催辦人員</td></tr>';
+    }
+
+    function renderCourseTable() {
+      const mode = $('courseModeFilter').value;
+      const q = ($('courseSearch').value || '').trim().toLowerCase();
+      const rows = DATA.courses.filter((c) => {
+        if (mode !== 'all' && c.mode !== mode) return false;
+        if (q && !(c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      $('courseTableBody').innerHTML = rows.map((c) => `
+        <tr class="hover:bg-[var(--background)]">
+          <td class="py-2 pr-3 font-medium">${c.cat}</td>
+          <td class="py-2 pr-3">${c.name}</td>
+          <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded text-xs bg-[var(--background)] border border-[var(--border)]">${c.mode}</span></td>
+          <td class="py-2 pr-3 text-right tabular-nums">${c.cnt.toLocaleString()}</td>
+          <td class="py-2 pr-3 text-right tabular-nums">${c.hrs.toLocaleString()}</td>
+          <td class="py-2 pr-3 text-right tabular-nums font-medium">${c.avgSat.toFixed(2)}</td>
+          <td class="py-2 text-right tabular-nums text-[var(--muted-foreground)]">${c.respRate}%</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderHrTable() {
+      const f = $('hrIssueFilter').value;
+      const rows = DATA.hrIssues.filter((x) => f === 'all' || x.issue === f);
+      $('hrTableBody').innerHTML = rows.map((x) => `
+        <tr class="hover:bg-[var(--background)]">
+          <td class="py-2 pr-3 font-mono font-medium">${x.id}</td>
+          <td class="py-2 pr-3">${x.dept}</td>
+          <td class="py-2 pr-3 font-medium">${x.issue}</td>
+          <td class="py-2 text-[var(--muted-foreground)]">${x.note || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    initFilters();
+    renderAll();
+    renderMonthlyChart();
+    renderCourseTable();
+    renderHrTable();
+  </script>
+</body>
+</html>
